@@ -1,0 +1,99 @@
+
+{% extends "base.html" %}
+
+{% block title %}Личное досье | Школа юного корнета{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div class="eyebrow">Кадровый отдел · Личное дело</div>
+    <h1>Личное досье</h1>
+    <p class="page-description">
+        Информация о курсанте и его учебных достижениях.
+    </p>
+</div>
+
+<div class="profile-card">
+
+    {% if user.avatar %}
+        <img src="{{ user.avatar.url }}" alt="Аватар" class="profile-avatar">
+    {% else %}
+        <div class="profile-avatar"></div>
+    {% endif %}
+
+    <div>
+        <h2 class="profile-name">
+            {{ user.name }} {{ user.surname }}
+        </h2>
+
+        <div class="profile-detail">
+            КУРСАНТ · ЛИЧНЫЙ СОСТАВ АКАДЕМИИ
+        </div>
+
+        <div class="profile-points">
+            ★ {{ user.points }} учебных очков
+        </div>
+    </div>
+
+</div>
+
+<div class="section-heading">
+    <h2>Сведения о курсанте</h2>
+    <span class="badge">Личное дело</span>
+</div>
+
+<div class="panel">
+
+    <p>
+        <strong>Имя и фамилия:</strong>
+        {{ user.name }} {{ user.surname }}
+    </p>
+
+    <p>
+        <strong>Электронная почта:</strong>
+        {{ user.email }}
+    </p>
+
+    <p>
+        <strong>Школа:</strong>
+        {{ user.school|default:"Не указана" }}
+    </p>
+
+    <p>
+        <strong>Класс:</strong>
+        {{ user.grade|default:"—" }}
+    </p>
+
+    <p>
+        <strong>Телефон:</strong>
+        {{ user.phone|default:"Не указан" }}
+    </p>
+
+</div>
+
+<div class="section-heading">
+    <h2>Учебный результат</h2>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <span class="stat-label">Накопленные очки</span>
+        <span class="stat-value">{{ user.points }}</span>
+    </div>
+
+    <div class="stat-card">
+        <span class="stat-label">Статус</span>
+        <span class="stat-value" style="font-size:19px;">Курсант</span>
+    </div>
+
+    <div class="stat-card">
+        <span class="stat-label">Академия</span>
+        <span class="stat-value" style="font-size:19px;">SQL</span>
+    </div>
+</div>
+
+<a href="{% url 'learning:task_list' %}" class="btn">
+    ⚔ Продолжить обучение
+</a>
+
+{% endblock %}

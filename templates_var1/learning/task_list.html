@@ -1,0 +1,85 @@
+
+{% extends "base.html" %}
+
+{% block title %}Учебные миссии | Школа юного корнета{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div class="eyebrow">Главное командование · Учебный отдел</div>
+    <h1>Учебные миссии</h1>
+    <p class="page-description">
+        Добро пожаловать в академию, курсант. Изучайте SQL,
+        выполняйте задания и повышайте своё мастерство.
+    </p>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <span class="stat-label">Всего миссий</span>
+        <span class="stat-value">{{ tasks|length }}</span>
+    </div>
+
+    <div class="stat-card">
+        <span class="stat-label">Выполнено</span>
+        <span class="stat-value">{{ solved_ids|length }}</span>
+    </div>
+
+    <div class="stat-card">
+        <span class="stat-label">Ваши очки</span>
+        <span class="stat-value">{{ user.points }} ★</span>
+    </div>
+</div>
+
+<div class="section-heading">
+    <h2>Список приказов</h2>
+    <span class="badge">Учебная программа</span>
+</div>
+
+<div class="task-list">
+
+    {% for task in tasks %}
+        <article class="task-card {{ task.difficulty }}">
+
+            <div class="task-number">
+                {{ forloop.counter|stringformat:"02d" }}
+            </div>
+
+            <div class="task-info">
+                <a class="task-title"
+                   href="{% url 'learning:task_detail' task.pk %}">
+                    {{ task.title }}
+                </a>
+
+                <div class="task-meta">
+                    <span class="badge {{ task.difficulty }}">
+                        {{ task.get_difficulty_display }}
+                    </span>
+
+                    <span>Штраф: −{{ task.penalty }} очков</span>
+                </div>
+
+                {% if task.pk in solved_ids %}
+                    <div class="task-status">✓ Миссия успешно выполнена</div>
+                {% endif %}
+            </div>
+
+            <div class="task-reward">
+                ★ +{{ task.points }}
+            </div>
+
+        </article>
+
+    {% empty %}
+
+        <div class="empty-state">
+            <span class="empty-icon">⚑</span>
+            <strong>Учебных миссий пока нет</strong>
+            <p>Командование ещё не добавило задания в программу обучения.</p>
+        </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

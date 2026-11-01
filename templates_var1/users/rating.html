@@ -1,0 +1,112 @@
+
+{% extends "base.html" %}
+
+{% block title %}Рейтинг курсантов | Школа юного корнета{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div class="eyebrow">Главный штаб · Список отличившихся</div>
+    <h1>Рейтинг курсантов</h1>
+    <p class="page-description">
+        Список лучших учеников академии.
+        Зарабатывайте очки, выполняя учебные миссии,
+        и поднимайтесь в рейтинге.
+    </p>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <span class="stat-label">Место в рейтинге</span>
+        <span class="stat-value">
+            {% if page_obj.number == 1 %}ТОП{% else %}{{ page_obj.number }}{% endif %}
+        </span>
+    </div>
+
+    <div class="stat-card">
+        <span class="stat-label">Курсанты на странице</span>
+        <span class="stat-value">{{ page_obj|length }}</span>
+    </div>
+
+    <div class="stat-card">
+        <span class="stat-label">Всего страниц</span>
+        <span class="stat-value">{{ page_obj.paginator.num_pages }}</span>
+    </div>
+</div>
+
+<div class="section-heading">
+    <h2>Книга почёта</h2>
+    <span class="badge">Топ-50 академии</span>
+</div>
+
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Место</th>
+                <th>Курсант</th>
+                <th>Класс</th>
+                <th>Награда</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for u in page_obj %}
+                <tr>
+                    <td>
+                        {% with rank=forloop.counter0|add:page_obj.start_index %}
+                            <span class="rank-number
+                                {% if rank == 1 %}rank-first
+                                {% elif rank == 2 %}rank-second
+                                {% elif rank == 3 %}rank-third
+                                {% endif %}">
+                                {{ rank }}
+                            </span>
+                        {% endwith %}
+                    </td>
+
+                    <td>
+                        <strong>{{ u.name }} {{ u.surname }}</strong>
+                    </td>
+
+                    <td>{{ u.grade|default:"—" }}</td>
+
+                    <td>
+                        <strong style="color:#9b7a39;">
+                            ★ {{ u.points }}
+                        </strong>
+                    </td>
+                </tr>
+
+            {% empty %}
+                <tr>
+                    <td colspan="4">В рейтинге пока нет курсантов.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if page_obj.paginator.num_pages > 1 %}
+    <div class="pagination">
+
+        {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}">←</a>
+        {% endif %}
+
+        {% for num in page_obj.paginator.page_range %}
+            {% if num == page_obj.number %}
+                <span class="current">{{ num }}</span>
+            {% elif num > page_obj.number|add:"-3" and num < page_obj.number|add:"3" %}
+                <a href="?page={{ num }}">{{ num }}</a>
+            {% endif %}
+        {% endfor %}
+
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}">→</a>
+        {% endif %}
+
+    </div>
+{% endif %}
+
+{% endblock %}

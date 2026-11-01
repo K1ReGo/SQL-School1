@@ -1,0 +1,64 @@
+{% load static %}
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#192820">
+
+    <title>{% block title %}Школа юного корнета | Академия SQL{% endblock %}</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<header class="site-header">
+    <div class="header-inner">
+
+        <a href="/learning/tasks/" class="brand">
+            <span class="brand-emblem">⚔</span>
+            <span>
+                <span class="brand-title">Школа юного корнета</span>
+                <span class="brand-subtitle">ВОЕННАЯ АКАДЕМИЯ SQL · 1812</span>
+            </span>
+        </a>
+
+        <nav class="main-nav">
+            {% if user.is_authenticated %}
+                <a href="/learning/tasks/">⚔ Задания</a>
+                <a href="/learning/schema/">▤ Схема БД</a>
+                <a href="/users/rating/">♛ Рейтинг</a>
+                <a href="/users/profile/">♙ Профиль</a>
+                <a href="/users/logout/">Выход ↗</a>
+                <span class="nav-points">★ {{ user.points }}</span>
+            {% else %}
+                <a href="/users/login/">Вход</a>
+                <a href="/users/register/" class="nav-register">Регистрация</a>
+            {% endif %}
+        </nav>
+
+    </div>
+</header>
+
+<main>
+
+    {% if messages %}
+        <ul class="messages">
+            {% for m in messages %}
+                <li class="{{ m.tags }}">{{ m }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+
+</main>
+
+<footer class="site-footer">
+    <strong>ШКОЛА ЮНОГО КОРНЕТА</strong>
+    <span> · АКАДЕМИЯ SQL · 1812</span>
+    <div>ОБУЧЕНИЕ · ДИСЦИПЛИНА · МАСТЕРСТВО</div>
+</footer>
+
+</body>
+</html>

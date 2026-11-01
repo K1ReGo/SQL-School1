@@ -1,0 +1,39 @@
+
+{% extends "base.html" %}
+
+{% block title %}Вход в академию | Школа юного корнета{% endblock %}
+
+{% block content %}
+
+<div class="auth-layout">
+    <div class="auth-panel">
+
+        <div class="auth-emblem">⚔</div>
+
+        <div class="eyebrow">Главный штаб · Авторизация</div>
+        <h1>Вход в академию</h1>
+
+        <p class="page-description">
+            Предъявите свои учётные данные для доступа
+            к учебным материалам и миссиям.
+        </p>
+
+        <form method="post">
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <button type="submit" style="width:100%;">
+                Войти в академию →
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            Ещё не зарегистрированы?
+            <a href="{% url 'users:register' %}">Поступить в академию</a>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

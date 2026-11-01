@@ -1,0 +1,39 @@
+
+{% extends "base.html" %}
+
+{% block title %}Регистрация | Школа юного корнета{% endblock %}
+
+{% block content %}
+
+<div class="auth-layout">
+    <div class="auth-panel">
+
+        <div class="auth-emblem">✦</div>
+
+        <div class="eyebrow">Кадровый отдел · Приём курсантов</div>
+        <h1>Поступление в академию</h1>
+
+        <p class="page-description">
+            Создайте личное дело и начните обучение
+            искусству работы с SQL.
+        </p>
+
+        <form method="post">
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <button type="submit" style="width:100%;">
+                ✦ Создать личное дело
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            Уже состоите в академии?
+            <a href="{% url 'users:login' %}">Войти</a>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}
