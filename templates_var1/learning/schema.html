@@ -1,77 +1,41 @@
 
 {% extends "base.html" %}
-{% load static %}
 
-{% block title %}Карта базы данных | Школа юного корнета{% endblock %}
+{% block title %}Карта базы данных — SQL Academy{% endblock %}
 
 {% block content %}
 
 <div class="page-heading">
-    <div class="eyebrow">Архив главного штаба · Документация</div>
-    <h1>Карта базы данных</h1>
-    <p class="page-description">
-        Перед выполнением учебных миссий изучите структуру базы данных.
-        Здесь представлены таблицы, поля и связи между ними.
-    </p>
-</div>
-
-<div class="stats-grid">
-    <div class="stat-card">
-        <span class="stat-label">Таблицы</span>
-        <span class="stat-value">6</span>
-    </div>
-
-    <div class="stat-card">
-        <span class="stat-label">Предметная область</span>
-        <span class="stat-value" style="font-size:19px;">1812</span>
-    </div>
-
-    <div class="stat-card">
-        <span class="stat-label">Тип документа</span>
-        <span class="stat-value" style="font-size:19px;">SQL / ERD</span>
+    <div>
+        <div class="eyebrow">АРХИВ ВОЕННОЙ АКАДЕМИИ · 1812</div>
+        <h1>Карта базы данных</h1>
+        <p class="muted">
+            Структура учебной базы данных. Изучите связи между таблицами
+            перед выполнением заданий.
+        </p>
     </div>
 </div>
 
-<div class="section-heading">
+<section class="panel schema-panel">
+
+    <div class="section-label">СХЕМА ВЗАИМОДЕЙСТВИЯ ТАБЛИЦ</div>
+
     <h2>Структура базы данных</h2>
-    <span class="badge">Секретно · Учебный архив</span>
-</div>
 
-<div class="schema-container">
-    <img
-        src="{% static 'images/schema.png' %}"
-        alt="Схема базы данных: regions, units, weapons, commanders, soldiers, unit_weapons"
-        class="schema-img"
-    >
-
-    <div class="schema-note">
-        СХЕМА СТРУКТУРЫ · ТАБЛИЦЫ · ПЕРВИЧНЫЕ КЛЮЧИ · СВЯЗИ
+    <div class="schema-container">
+        <img
+            src="/static/images/schema.png"
+            alt="Схема учебной базы данных 1812 года"
+            class="schema-img"
+        >
     </div>
-</div>
 
-<div class="panel">
-    <h2 style="margin-top:0;">Условные обозначения</h2>
-
-    <p>
-        <strong style="color:var(--gold);">🔑 PK</strong>
-        — первичный ключ таблицы, уникальный идентификатор записи.
+    <p class="muted">
+        На схеме представлены таблицы, поля и связи между ними.
+        Первичные ключи обозначают уникальные записи,
+        внешние связи показывают отношения между таблицами.
     </p>
 
-    <p>
-        <strong style="color:var(--green);">Линии связей</strong>
-        — отношения между таблицами базы данных.
-    </p>
-
-    <p>
-        <strong>unit_weapons</strong>
-        — связующая таблица для подразделений и вооружения.
-    </p>
-</div>
-
-<div style="margin-top:25px;">
-    <a href="{% url 'learning:task_list' %}" class="btn">
-        ⚔ Перейти к учебным миссиям
-    </a>
-</div>
+</section>
 
 {% endblock %}

@@ -1,63 +1,123 @@
+
 {% load static %}
+
+<!DOCTYPE html>
 <html lang="ru">
+
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#192820">
 
-    <title>{% block title %}Школа юного корнета | Академия SQL{% endblock %}</title>
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
 
-    <link rel="stylesheet" href="{% static 'css/style.css' %}">
-    {% block extra_head %}{% endblock %}
+    <title>
+        {% block title %}SQL Academy — 1812{% endblock %}
+    </title>
+
+    <link rel="stylesheet"
+          href="{% static 'css/style.css' %}">
 </head>
+
 <body>
 
-<header class="site-header">
-    <div class="header-inner">
+<header class="main-header">
 
-        <a href="/learning/tasks/" class="brand">
-            <span class="brand-emblem">⚔</span>
-            <span>
-                <span class="brand-title">Школа юного корнета</span>
-                <span class="brand-subtitle">ВОЕННАЯ АКАДЕМИЯ SQL · 1812</span>
-            </span>
-        </a>
+    <a href="{% url 'learning:task_list' %}" class="brand">
 
-        <nav class="main-nav">
-            {% if user.is_authenticated %}
-                <a href="/learning/tasks/">⚔ Задания</a>
-                <a href="/learning/schema/">▤ Схема БД</a>
-                <a href="/users/rating/">♛ Рейтинг</a>
-                <a href="/users/profile/">♙ Профиль</a>
-                <a href="/users/logout/">Выход ↗</a>
-                <span class="nav-points">★ {{ user.points }}</span>
-            {% else %}
-                <a href="/users/login/">Вход</a>
-                <a href="/users/register/" class="nav-register">Регистрация</a>
-            {% endif %}
-        </nav>
+        <span class="brand-emblem">✦</span>
 
-    </div>
-</header>
+        <span>
+            <strong>SQL ACADEMY</strong>
+            <small>ВОЕННАЯ АКАДЕМИЯ · 1812</small>
+        </span>
 
-<main>
+    </a>
 
-    {% if messages %}
-        <ul class="messages">
-            {% for m in messages %}
-                <li class="{{ m.tags }}">{{ m }}</li>
-            {% endfor %}
-        </ul>
+    <nav class="main-nav">
+
+        {% if user.is_authenticated %}
+
+            <a href="{% url 'learning:task_list' %}">
+                Задания
+            </a>
+
+            <a href="{% url 'learning:schema' %}">
+                Карта БД
+            </a>
+
+            <a href="{% url 'users:rating' %}">
+                Рейтинг
+            </a>
+
+            <a href="{% url 'users:profile' %}">
+                Профиль
+            </a>
+
+            <form method="post" action="{% url 'users:logout' %}" class="nav-logout-form">
+                {% csrf_token %}
+                <button type="submit" class="nav-logout">Выход</button>
+            </form>
+
+        {% else %}
+
+            <a href="{% url 'users:login' %}">
+                Вход
+            </a>
+
+            <a href="{% url 'users:register' %}" class="nav-register">
+                Регистрация
+            </a>
+
+        {% endif %}
+
+    </nav>
+
+    {% if user.is_authenticated %}
+
+        <div class="header-points">
+            <span>✦</span>
+            {{ user.points }}
+        </div>
+
     {% endif %}
 
-    {% block content %}{% endblock %}
+</header>
+
+
+<main class="main-container">
+
+    {% if messages %}
+
+        <div class="messages">
+
+            {% for message in messages %}
+
+                <div class="message {{ message.tags }}">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% endif %}
+
+    {% block content %}
+    {% endblock %}
 
 </main>
 
-<footer class="site-footer">
-    <strong>ШКОЛА ЮНОГО КОРНЕТА</strong>
-    <span> · АКАДЕМИЯ SQL · 1812</span>
-    <div>ОБУЧЕНИЕ · ДИСЦИПЛИНА · МАСТЕРСТВО</div>
+
+<footer class="main-footer">
+
+    <div class="footer-line"></div>
+
+    <p>SQL ACADEMY · 1812</p>
+
+    <span>
+        Образовательная платформа для будущих мастеров SQL
+    </span>
+
 </footer>
 
 </body>

@@ -1,81 +1,161 @@
 
 {% extends "base.html" %}
 
-{% block title %}Учебные миссии | Школа юного корнета{% endblock %}
+{% block title %}Учебные задания — SQL Academy{% endblock %}
 
 {% block content %}
 
-<div class="page-heading">
-    <div class="eyebrow">Главное командование · Учебный отдел</div>
-    <h1>Учебные миссии</h1>
-    <p class="page-description">
-        Добро пожаловать в академию, курсант. Изучайте SQL,
-        выполняйте задания и повышайте своё мастерство.
+<div class="hero">
+    <div class="hero-content">
+        <div class="eyebrow">РОССИЙСКАЯ ИМПЕРАТОРСКАЯ АКАДЕМИЯ</div>
+
+        <h1>Школа юного корнета</h1>
+
+        <p>
+            Осваивайте искусство управления данными.
+            Каждое выполненное задание приближает вас к званию
+            мастера SQL.
+        </p>
+
+        <div class="hero-decoration">
+            SQL · 1812 · ОБУЧЕНИЕ
+        </div>
+    </div>
+
+    <div class="hero-emblem">✦</div>
+</div>
+
+
+<section class="progress-section panel">
+
+    <div class="progress-heading">
+        <div>
+            <div class="section-label">ВАШИ ДОСТИЖЕНИЯ</div>
+            <h2>Учебный прогресс</h2>
+        </div>
+
+        <strong>{{ solved_count }} / {{ total_tasks }}</strong>
+    </div>
+
+    <div class="progress-track">
+        <div class="progress-fill"
+             style="width:{% widthratio solved_count total_tasks 100 %}%">
+        </div>
+    </div>
+
+    <p class="muted">
+        Выполнено заданий: {{ solved_count }} из {{ total_tasks }}
     </p>
-</div>
 
-<div class="stats-grid">
-    <div class="stat-card">
-        <span class="stat-label">Всего миссий</span>
-        <span class="stat-value">{{ tasks|length }}</span>
-    </div>
+</section>
 
-    <div class="stat-card">
-        <span class="stat-label">Выполнено</span>
-        <span class="stat-value">{{ solved_ids|length }}</span>
-    </div>
 
-    <div class="stat-card">
-        <span class="stat-label">Ваши очки</span>
-        <span class="stat-value">{{ user.points }} ★</span>
+<div class="page-heading">
+    <div>
+        <div class="section-label">УЧЕБНЫЙ ПЛАН</div>
+        <h1>Практические задания</h1>
+        <p class="muted">
+            Выберите задание и приступайте к выполнению.
+        </p>
     </div>
 </div>
 
-<div class="section-heading">
-    <h2>Список приказов</h2>
-    <span class="badge">Учебная программа</span>
-</div>
 
-<div class="task-list">
+<form method="get" class="filter-panel">
+
+    <input
+        type="search"
+        name="q"
+        value="{{ search }}"
+        placeholder="Поиск задания..."
+    >
+
+    <select name="difficulty">
+        <option value="">Все уровни</option>
+
+        <option value="easy"
+            {% if selected_difficulty == "easy" %}selected{% endif %}>
+            Лёгкие
+        </option>
+
+        <option value="medium"
+            {% if selected_difficulty == "medium" %}selected{% endif %}>
+            Средние
+        </option>
+
+        <option value="hard"
+            {% if selected_difficulty == "hard" %}selected{% endif %}>
+            Сложные
+        </option>
+    </select>
+
+    <button type="submit" class="btn btn-primary">
+        Найти
+    </button>
+
+    <a href="{% url 'learning:task_list' %}" class="reset-filter">
+        Сбросить
+    </a>
+
+</form>
+
+
+<div class="tasks-list">
 
     {% for task in tasks %}
-        <article class="task-card {{ task.difficulty }}">
+
+        <article class="task-card difficulty-{{ task.difficulty }}">
 
             <div class="task-number">
                 {{ forloop.counter|stringformat:"02d" }}
             </div>
 
             <div class="task-info">
-                <a class="task-title"
-                   href="{% url 'learning:task_detail' task.pk %}">
-                    {{ task.title }}
-                </a>
 
-                <div class="task-meta">
-                    <span class="badge {{ task.difficulty }}">
+                <div class="task-title-row">
+
+                    <h3>
+                        <a href="{% url 'learning:task_detail' task.pk %}">
+                            {{ task.title }}
+                        </a>
+                    </h3>
+
+                    {% if task.pk in solved_ids %}
+                        <span class="status-success">✓ Выполнено</span>
+                    {% endif %}
+
+                </div>
+
+                <p>
+                    {{ task.description|truncatechars:150 }}
+                </p>
+
+                <div class="task-tags">
+
+                    <span class="difficulty-tag">
                         {{ task.get_difficulty_display }}
                     </span>
 
-                    <span>Штраф: −{{ task.penalty }} очков</span>
+                    <span>+{{ task.points }} очков</span>
+
+                    <span>Штраф: −{{ task.penalty }}</span>
+
                 </div>
 
-                {% if task.pk in solved_ids %}
-                    <div class="task-status">✓ Миссия успешно выполнена</div>
-                {% endif %}
             </div>
 
-            <div class="task-reward">
-                ★ +{{ task.points }}
-            </div>
+            <a class="task-open"
+               href="{% url 'learning:task_detail' task.pk %}">
+                Открыть →
+            </a>
 
         </article>
 
     {% empty %}
 
-        <div class="empty-state">
-            <span class="empty-icon">⚑</span>
-            <strong>Учебных миссий пока нет</strong>
-            <p>Командование ещё не добавило задания в программу обучения.</p>
+        <div class="panel empty-state">
+            <h2>Задания не найдены</h2>
+            <p>Попробуйте изменить параметры поиска.</p>
         </div>
 
     {% endfor %}

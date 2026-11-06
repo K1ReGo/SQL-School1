@@ -1,99 +1,188 @@
 
 {% extends "base.html" %}
 
-{% block title %}Личное досье | Школа юного корнета{% endblock %}
+{% block title %}Личный кабинет — SQL Academy{% endblock %}
 
 {% block content %}
 
-<div class="page-heading">
-    <div class="eyebrow">Кадровый отдел · Личное дело</div>
-    <h1>Личное досье</h1>
-    <p class="page-description">
-        Информация о курсанте и его учебных достижениях.
-    </p>
-</div>
-
-<div class="profile-card">
-
-    {% if user.avatar %}
-        <img src="{{ user.avatar.url }}" alt="Аватар" class="profile-avatar">
-    {% else %}
-        <div class="profile-avatar"></div>
-    {% endif %}
+<div class="profile-heading">
 
     <div>
-        <h2 class="profile-name">
-            {{ user.name }} {{ user.surname }}
-        </h2>
+        <div class="eyebrow">ЛИЧНОЕ ДЕЛО КАДЕТА</div>
+        <h1>Мой профиль</h1>
 
-        <div class="profile-detail">
-            КУРСАНТ · ЛИЧНЫЙ СОСТАВ АКАДЕМИИ
+        <p class="muted">
+            Управление личными данными и учебными достижениями.
+        </p>
+    </div>
+
+</div>
+
+
+<div class="profile-layout">
+
+    <aside class="profile-sidebar panel">
+
+        <div class="profile-avatar">
+
+            {% if user.avatar %}
+                <img src="{{ user.avatar.url }}"
+                     alt="Аватар пользователя">
+            {% else %}
+                <span>{{ user.name|first|upper }}</span>
+            {% endif %}
+
         </div>
 
-        <div class="profile-points">
-            ★ {{ user.points }} учебных очков
+        <h2>{{ user.name }} {{ user.surname }}</h2>
+
+        <p class="profile-email">
+            {{ user.email }}
+        </p>
+
+        <div class="profile-facts">
+            <div>
+                <span>ШКОЛА</span>
+                <strong>{{ user.school|default:"Не указана" }}</strong>
+            </div>
+            <div>
+                <span>КЛАСС</span>
+                <strong>{{ user.grade|default:"—" }}</strong>
+            </div>
         </div>
+
+        <div class="profile-rank">
+            ✦ УЧЕНИК АКАДЕМИИ
+        </div>
+
+        <div class="profile-score">
+            <span>ВАШИ ОЧКИ</span>
+            <strong>{{ user.points }}</strong>
+            <small>Учебный рейтинг</small>
+        </div>
+
+        <a href="{% url 'learning:task_list' %}"
+           class="btn btn-secondary profile-link">
+            Перейти к заданиям →
+        </a>
+
+    </aside>
+
+
+    <div class="profile-main">
+
+        <section class="profile-stats">
+
+            <div class="stat-card">
+                <span>ВЫПОЛНЕНО ЗАДАНИЙ</span>
+                <strong>{{ solved_count }}</strong>
+            </div>
+
+            <div class="stat-card">
+                <span>ВСЕГО ЗАДАНИЙ</span>
+                <strong>{{ total_tasks }}</strong>
+            </div>
+
+            <div class="stat-card">
+                <span>SQL-ПОПЫТОК</span>
+                <strong>{{ submissions_count }}</strong>
+            </div>
+
+        </section>
+
+        <section class="panel profile-progress-panel">
+            <div class="profile-progress-heading">
+                <div>
+                    <div class="section-label">ПОДГОТОВКА КАДЕТА</div>
+                    <h2>Общий прогресс</h2>
+                </div>
+                <strong>{{ progress_percent }}%</strong>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" style="width: {{ progress_percent }}%"></div>
+            </div>
+            <p class="muted">Завершено {{ solved_count }} из {{ total_tasks }} учебных заданий.</p>
+        </section>
+
+        <section class="panel profile-edit">
+
+            <div class="panel-heading">
+
+                <div>
+                    <div class="section-label">
+                        ПЕРСОНАЛЬНЫЕ ДАННЫЕ
+                    </div>
+
+                    <h2>Редактирование профиля</h2>
+                </div>
+
+                <span class="profile-edit-icon">✎</span>
+
+            </div>
+
+
+            <form method="post"
+                  enctype="multipart/form-data"
+                  class="profile-form">
+
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="form-errors">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <div class="profile-fields">
+
+                    {% for field in form %}
+
+                        <div class="form-field">
+
+                            <label for="{{ field.id_for_label }}">
+                                {{ field.label }}
+                            </label>
+
+                            {{ field }}
+
+                            {% if field.help_text %}
+                                <small class="field-help">
+                                    {{ field.help_text }}
+                                </small>
+                            {% endif %}
+
+                            {% for error in field.errors %}
+                                <small class="field-error">
+                                    {{ error }}
+                                </small>
+                            {% endfor %}
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+                <div class="profile-form-footer">
+
+                    <button type="submit"
+                            class="btn btn-primary">
+                        Сохранить изменения
+                    </button>
+
+                    <a href="{% url 'users:profile' %}"
+                       class="reset-filter">
+                        Отменить
+                    </a>
+
+                </div>
+
+            </form>
+
+        </section>
+
     </div>
 
 </div>
-
-<div class="section-heading">
-    <h2>Сведения о курсанте</h2>
-    <span class="badge">Личное дело</span>
-</div>
-
-<div class="panel">
-
-    <p>
-        <strong>Имя и фамилия:</strong>
-        {{ user.name }} {{ user.surname }}
-    </p>
-
-    <p>
-        <strong>Электронная почта:</strong>
-        {{ user.email }}
-    </p>
-
-    <p>
-        <strong>Школа:</strong>
-        {{ user.school|default:"Не указана" }}
-    </p>
-
-    <p>
-        <strong>Класс:</strong>
-        {{ user.grade|default:"—" }}
-    </p>
-
-    <p>
-        <strong>Телефон:</strong>
-        {{ user.phone|default:"Не указан" }}
-    </p>
-
-</div>
-
-<div class="section-heading">
-    <h2>Учебный результат</h2>
-</div>
-
-<div class="stats-grid">
-    <div class="stat-card">
-        <span class="stat-label">Накопленные очки</span>
-        <span class="stat-value">{{ user.points }}</span>
-    </div>
-
-    <div class="stat-card">
-        <span class="stat-label">Статус</span>
-        <span class="stat-value" style="font-size:19px;">Курсант</span>
-    </div>
-
-    <div class="stat-card">
-        <span class="stat-label">Академия</span>
-        <span class="stat-value" style="font-size:19px;">SQL</span>
-    </div>
-</div>
-
-<a href="{% url 'learning:task_list' %}" class="btn">
-    ⚔ Продолжить обучение
-</a>
 
 {% endblock %}

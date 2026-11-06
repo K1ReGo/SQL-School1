@@ -1,39 +1,88 @@
 
 {% extends "base.html" %}
 
-{% block title %}Вход в академию | Школа юного корнета{% endblock %}
+{% block title %}Вход в академию — SQL Academy{% endblock %}
 
 {% block content %}
 
-<div class="auth-layout">
-    <div class="auth-panel">
+<div class="auth-wrapper">
 
-        <div class="auth-emblem">⚔</div>
+    <div class="auth-card">
 
-        <div class="eyebrow">Главный штаб · Авторизация</div>
-        <h1>Вход в академию</h1>
+        <div class="auth-emblem">✦</div>
 
-        <p class="page-description">
-            Предъявите свои учётные данные для доступа
-            к учебным материалам и миссиям.
+        <div class="auth-eyebrow">
+            ВОЕННАЯ АКАДЕМИЯ · 1812
+        </div>
+
+        <h1>С возвращением!</h1>
+
+        <p class="auth-description">
+            Войдите в личный кабинет, чтобы продолжить обучение.
         </p>
 
-        <form method="post">
+        <form method="post" class="auth-form">
+
             {% csrf_token %}
 
-            {{ form.as_p }}
+            {% if next %}
+                <input type="hidden" name="next" value="{{ next }}">
+            {% endif %}
 
-            <button type="submit" style="width:100%;">
+            {% if form.non_field_errors %}
+                <div class="form-errors">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="form-field">
+
+                <label for="{{ form.email.id_for_label }}">
+                    Электронная почта
+                </label>
+
+                {{ form.email }}
+
+                {% for error in form.email.errors %}
+                    <small class="field-error">{{ error }}</small>
+                {% endfor %}
+
+            </div>
+
+            <div class="form-field">
+
+                <label for="{{ form.password.id_for_label }}">
+                    Пароль
+                </label>
+
+                {{ form.password }}
+
+                {% for error in form.password.errors %}
+                    <small class="field-error">{{ error }}</small>
+                {% endfor %}
+
+            </div>
+
+            <button type="submit" class="btn btn-primary auth-submit">
                 Войти в академию →
             </button>
+
         </form>
 
-        <div class="auth-footer">
-            Ещё не зарегистрированы?
-            <a href="{% url 'users:register' %}">Поступить в академию</a>
+        <div class="auth-bottom">
+            Ещё нет аккаунта?
+
+            <a href="{% url 'users:register' %}">
+                Зарегистрироваться
+            </a>
+        </div>
+
+        <div class="auth-seal">
+            SQL ACADEMY · 1812
         </div>
 
     </div>
+
 </div>
 
 {% endblock %}

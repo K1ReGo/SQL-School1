@@ -1,39 +1,86 @@
 
 {% extends "base.html" %}
 
-{% block title %}Регистрация | Школа юного корнета{% endblock %}
+{% block title %}Регистрация — SQL Academy{% endblock %}
 
 {% block content %}
 
-<div class="auth-layout">
-    <div class="auth-panel">
+<div class="auth-wrapper">
+
+    <div class="auth-card auth-card-wide">
 
         <div class="auth-emblem">✦</div>
 
-        <div class="eyebrow">Кадровый отдел · Приём курсантов</div>
-        <h1>Поступление в академию</h1>
+        <div class="auth-eyebrow">
+            ПОСТУПЛЕНИЕ В АКАДЕМИЮ
+        </div>
 
-        <p class="page-description">
-            Создайте личное дело и начните обучение
-            искусству работы с SQL.
+        <h1>Новый кадет</h1>
+
+        <p class="auth-description">
+            Заполните анкету для создания учебного аккаунта.
         </p>
 
-        <form method="post">
+        <form method="post" class="auth-form">
+
             {% csrf_token %}
 
-            {{ form.as_p }}
+            {% if form.non_field_errors %}
+                <div class="form-errors">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
 
-            <button type="submit" style="width:100%;">
-                ✦ Создать личное дело
+            <div class="auth-grid">
+
+                {% for field in form %}
+
+                    <div class="form-field">
+
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                        </label>
+
+                        {{ field }}
+
+                        {% if field.help_text %}
+                            <small class="field-help">
+                                {{ field.help_text }}
+                            </small>
+                        {% endif %}
+
+                        {% for error in field.errors %}
+                            <small class="field-error">
+                                {{ error }}
+                            </small>
+                        {% endfor %}
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+            <button type="submit" class="btn btn-primary auth-submit">
+                Создать аккаунт →
             </button>
+
         </form>
 
-        <div class="auth-footer">
-            Уже состоите в академии?
-            <a href="{% url 'users:login' %}">Войти</a>
+        <div class="auth-bottom">
+            Уже зарегистрированы?
+
+            <a href="{% url 'users:login' %}">
+                Войти
+            </a>
+        </div>
+
+        <div class="auth-seal">
+            SQL ACADEMY · 1812
         </div>
 
     </div>
+
 </div>
 
 {% endblock %}

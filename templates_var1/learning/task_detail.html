@@ -1,156 +1,329 @@
 
 {% extends "base.html" %}
 
-{% block title %}{{ task.title }} | Учебная миссия{% endblock %}
+{% block title %}{{ task.title }} — SQL Academy{% endblock %}
 
 {% block content %}
 
-<div class="page-heading">
-    <div class="eyebrow">Учебный отдел · Миссия №{{ task.pk }}</div>
+<div class="task-detail-heading">
+
+    <a href="{% url 'learning:task_list' %}" class="back-link">
+        ← Все задания
+    </a>
+
+    <div class="eyebrow">УЧЕБНАЯ МИССИЯ · 1812</div>
+
     <h1>{{ task.title }}</h1>
 
-    <div class="task-information">
-        <span class="badge {{ task.difficulty }}">
-            {{ task.get_difficulty_display }}
-        </span>
+    {% if solved %}
+        <span class="status-success">✓ Задание выполнено</span>
+    {% endif %}
 
-        <span class="info-chip">★ Награда: +{{ task.points }}</span>
-        <span class="info-chip">⚠ Штраф: −{{ task.penalty }}</span>
+</div>
+
+
+<div class="task-meta">
+
+    <div class="meta-item">
+        <span>СЛОЖНОСТЬ</span>
+        <strong>{{ task.get_difficulty_display }}</strong>
     </div>
+
+    <div class="meta-item">
+        <span>НАГРАДА</span>
+        <strong>+{{ task.points }} ✦</strong>
+    </div>
+
+    <div class="meta-item">
+        <span>ШТРАФ</span>
+        <strong>−{{ task.penalty }} ✦</strong>
+    </div>
+
+    <div class="meta-item">
+        <span>ВАШ БАЛАНС</span>
+        <strong>{{ request.user.points }} ✦</strong>
+    </div>
+
 </div>
 
-<div class="section-heading">
-    <h2>Боевой приказ</h2>
-    <span class="badge">Задание №{{ task.pk }}</span>
-</div>
 
-<div class="task-description">
-    {{ task.description|linebreaksbr }}
-</div>
+<section class="panel task-description">
+
+    <div class="section-label">ПОСТАНОВКА ЗАДАЧИ</div>
+
+    <h2>Приказ к исполнению</h2>
+
+    <div class="description-text">
+        {{ task.description|linebreaks }}
+    </div>
+
+</section>
+
 
 {% if task.hint %}
-    <div class="hint-box">
+
+    <section class="panel hint-panel">
+
+        <div class="panel-heading">
+
+            <div>
+                <div class="section-label">УЧЕБНЫЕ МАТЕРИАЛЫ</div>
+                <h2>Подсказка наставника</h2>
+            </div>
+
+            <span class="hint-icon">✦</span>
+
+        </div>
+
         {% if has_hint %}
-            <strong>✦ Секретное донесение — подсказка открыта</strong>
-            <p>{{ task.hint|linebreaksbr }}</p>
+
+            <div class="hint-content">
+
+                {{ task.hint|linebreaks }}
+
+                <div class="expected-result">
+
+                    <h3>Ожидаемый результат</h3>
+
+                    {% if expected_cols %}
+
+                        <div class="table-scroll">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        {% for column in expected_cols %}
+                                            <th>{{ column }}</th>
+                                        {% endfor %}
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    {% for row in expected_rows %}
+                                        <tr>
+                                            {% for value in row %}
+                                                <td>
+                                                    {% if value == None %}
+                                                        NULL
+                                                    {% else %}
+                                                        {{ value }}
+                                                    {% endif %}
+                                                </td>
+                                            {% endfor %}
+                                        </tr>
+                                    {% empty %}
+                                        <tr>
+                                            <td colspan="{{ expected_cols|length }}">
+                                                Нет записей
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+    {% else %}
+        <p class="muted">
+            Ожидаемый результат отсутствует.
+        </p>
+    {% endif %}
+
+</div>
+
+            </div>
+
         {% else %}
-            <strong>🔒 Подсказка засекречена</strong>
-            <p>
-                Для получения подсказки потребуется
-                <strong>{{ hint_cost }} ★</strong>.
+
+            <p class="muted">
+                Материалы наставника пока закрыты.
             </p>
 
             <form method="post"
                   action="{% url 'learning:buy_hint' task.pk %}">
+
                 {% csrf_token %}
-                <button type="submit" class="btn-hint">
-                    🔓 Получить подсказку · {{ hint_cost }} ★
+
+                <button type="submit" class="btn btn-gold">
+                    Открыть подсказку за {{ hint_cost }} ✦
                 </button>
+
             </form>
+
         {% endif %}
-    </div>
+
+    </section>
+
 {% endif %}
 
-<div class="section-heading">
-    <h2>Поле для SQL-команд</h2>
-    <span class="badge">SELECT ONLY</span>
-</div>
 
-<p class="page-description" style="margin-bottom: 15px;">
-    Составьте SQL-запрос, который выполнит поставленную задачу.
-    После отправки система проверит ваш результат.
-</p>
+<section class="panel editor-panel">
 
-<form method="post">
-    {% csrf_token %}
+    <div class="panel-heading">
 
-    <div class="sql-editor">
-        <div class="editor-topbar">
-            <div class="editor-caption">
-                <span class="editor-dot"></span>
-                SQL COMMAND TERMINAL
-            </div>
-            <span class="editor-hint">PostgreSQL / SQL</span>
+        <div>
+            <div class="section-label">SQL LABORATORY</div>
+            <h2>Рабочее место кадета</h2>
         </div>
+
+        <span class="editor-language">SQL / SQLite</span>
+
+    </div>
+
+
+    <form method="post">
+
+        {% csrf_token %}
+
+        <label for="sql-editor">
+            Введите ваш SQL-запрос
+        </label>
 
         <textarea
+            id="sql-editor"
             name="sql"
-            id="sql"
-            placeholder="SELECT *&#10;FROM table_name;"
+            placeholder="SELECT * FROM soldiers;"
             spellcheck="false"
-            autocomplete="off"
-            autocapitalize="off"
             required>{{ user_sql }}</textarea>
-    </div>
 
-    <button type="submit">
-        ⚔ Отправить запрос на проверку
-    </button>
-</form>
 
-{% if error %}
-    <div class="result-wrong" style="margin-top: 20px;">
-        <strong>⚠ Ошибка выполнения</strong>
-        <p>{{ error }}</p>
-    </div>
-{% endif %}
+        <div class="editor-footer">
+
+            <span class="editor-tip">
+                Разрешены SELECT и WITH-запросы.
+            </span>
+
+            <div class="editor-actions">
+
+                <button type="button"
+                        class="btn btn-secondary"
+                        onclick="document.getElementById('sql-editor').value=''">
+                    Очистить
+                </button>
+
+                <button type="submit"
+                        name="action"
+                        value="execute"
+                        class="btn btn-primary">
+                    ▶ Выполнить
+                </button>
+
+                <button type="submit"
+                        name="action"
+                        value="check"
+                        class="btn btn-gold">
+                    ✓ Проверить
+                </button>
+
+            </div>
+
+        </div>
+
+
+    </form>
+
+</section>
+
 
 {% if result == "ok" %}
-    <div class="result-ok" style="margin-top: 20px;">
+
+    <div class="result-panel result-success">
+
         <strong>✓ Задание выполнено успешно!</strong>
-        <p>Ваш SQL-запрос прошёл проверку.</p>
+
+        <p>
+            Ваш запрос прошёл проверку.
+            {% if solved %}
+                Результат сохранён в вашем личном деле.
+            {% endif %}
+        </p>
+
     </div>
+
 {% endif %}
 
-{% if result == "wrong" and not error %}
-    <div class="result-wrong" style="margin-top: 20px;">
-        <strong>✕ Запрос не прошёл проверку</strong>
-        <p>Изучите условие и попробуйте ещё раз.</p>
+
+{% if error %}
+
+    <div class="result-panel result-error">
+
+        <strong>Не удалось выполнить задание</strong>
+
+        <p>{{ error }}</p>
+
     </div>
+
 {% endif %}
 
-{% if rows is not None %}
 
-    <div class="result-heading">
-        <h2>Результат выполнения</h2>
-        <span class="badge">{{ rows|length }} строк</span>
-    </div>
+{% if rows != None %}
 
-    {% if rows %}
-        <div class="table-wrap">
-            <table>
-                <thead>
-                    <tr>
-                        {% for c in cols %}
-                            <th>{{ c }}</th>
-                        {% endfor %}
-                    </tr>
-                </thead>
+    <section class="panel">
 
-                <tbody>
-                    {% for row in rows %}
+        <div class="panel-heading">
+
+            <div>
+                <div class="section-label">QUERY OUTPUT</div>
+                <h2>Результат выполнения</h2>
+            </div>
+
+            <span class="result-count">
+                {{ rows|length }} строк
+            </span>
+
+        </div>
+
+        {% if cols %}
+
+            <div class="table-scroll">
+
+                <table>
+
+                    <thead>
                         <tr>
-                            {% for v in row %}
-                                <td>{{ v|default_if_none:"NULL" }}</td>
+                            {% for column in cols %}
+                                <th>{{ column }}</th>
                             {% endfor %}
                         </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    {% else %}
-        <div class="empty-state">
-            <span class="empty-icon">▤</span>
-            Запрос выполнен, но не вернул строк.
-        </div>
-    {% endif %}
+                    </thead>
+
+                    <tbody>
+
+                        {% for row in rows %}
+
+                            <tr>
+                                {% for value in row %}
+
+                                    <td>
+                                        {% if value == None %}
+                                            <span class="null-value">NULL</span>
+                                        {% else %}
+                                            {{ value }}
+                                        {% endif %}
+                                    </td>
+
+                                {% endfor %}
+                            </tr>
+
+                        {% empty %}
+
+                            <tr>
+                                <td colspan="{{ cols|length }}">
+                                    Запрос выполнен, но записей не найдено.
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% endif %}
+
+    </section>
 
 {% endif %}
 
-<div style="margin-top: 30px;">
-    <a href="{% url 'learning:task_list' %}" class="btn btn-outline">
-        ← Вернуться к списку миссий
-    </a>
-</div>
 
 {% endblock %}
