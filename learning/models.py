@@ -38,7 +38,7 @@ class Task(models.Model):
     order = models.PositiveIntegerField(default=0)
 
     class Meta:
-        ordering = ["difficulty", "order", "id"]
+        ordering = ["order", "id"]
 
     def __str__(self):
         return self.title
