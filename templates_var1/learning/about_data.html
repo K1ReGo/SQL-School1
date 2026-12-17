@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}О данных БД — SQL School{% endblock %}
+{% block content %}
+<div class="campaign-heading"><span class="eyebrow">АРХИВ АКАДЕМИИ</span><span class="season-tag">ДОСЬЕ · 1812</span></div>
+<section class="hero archive-hero"><div class="hero-content"><div class="eyebrow">ИЗУЧИТЕ ДАННЫЕ ПЕРЕД МИССИЕЙ</div><h1>О данных БД</h1><p>Люди, места и вооружение, которые стоят за строками таблиц. Полный материал документа «О данных БД»: текст и все иллюстрации.</p><div class="hero-actions"><a class="btn btn-gold" href="{% static 'data/about-db/about-db.pdf' %}" target="_blank" rel="noopener">Открыть исходный PDF ↗</a><a class="hero-link" href="{% url 'learning:schema' %}">Карта связей БД →</a></div></div><div class="archive-symbol" aria-hidden="true">♜</div></section>
+<div class="archive-layout">
+    <aside class="archive-toc panel"><div class="section-label">СОДЕРЖАНИЕ ДОСЬЕ</div><nav aria-label="Разделы документа"><a href="#regions"><span>01</span> Регионы</a><a href="#commanders"><span>02</span> Командиры</a><a href="#units"><span>03</span> Воинские части</a><a href="#soldiers"><span>04</span> Солдаты и ополченцы</a><a href="#weapons"><span>05</span> Вооружение</a></nav><p class="muted">10 страниц · 5 разделов<br>11 иллюстраций</p><a class="btn btn-secondary" href="{% url 'learning:task_list' %}">К миссиям →</a></aside>
+    <article class="archive-content" aria-label="Содержание документа О данных БД">{% include "learning/about_data_content.html" %}<a class="back-link" href="#main-content">↑ К началу документа</a></article>
+</div>
+{% endblock %}

@@ -52,7 +52,7 @@
         </div>
 
         <div class="profile-rank">
-            ✦ УЧЕНИК АКАДЕМИИ
+            ✦ {{ campaign.rank }} · УРОВЕНЬ {{ campaign.level }}
         </div>
 
         <div class="profile-score">
@@ -105,6 +105,8 @@
         </section>
 
         <section class="panel profile-edit">
+            <div class="section-label">НАГРАДЫ КАМПАНИИ</div>
+            {% include "learning/awards.html" %}
 
             <div class="panel-heading">
 

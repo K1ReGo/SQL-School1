@@ -1,0 +1,7 @@
+<div class="awards-grid">
+{% for badge in campaign.badges %}
+<div class="award {% if badge.earned %}is-earned{% endif %}">
+    <span class="award-medal" aria-hidden="true">{{ badge.symbol }}</span><div><strong>{{ badge.name }}</strong><small>{{ badge.description }}</small><span class="award-state">{% if badge.earned %}✓ Получено{% else %}Ещё не получено{% endif %}</span></div>
+</div>
+{% endfor %}
+</div>

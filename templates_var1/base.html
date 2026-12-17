@@ -16,9 +16,11 @@
 
     <link rel="stylesheet"
           href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/game.css' %}">
 </head>
 
 <body>
+<a class="skip-link" href="#main-content">Перейти к содержимому</a>
 
 <header class="main-header">
 
@@ -34,11 +36,12 @@
     </a>
 
     <nav class="main-nav">
+        <a href="{% url 'learning:about_data' %}" {% if request.resolver_match.url_name == 'about_data' %}aria-current="page"{% endif %}>О данных БД</a>
 
         {% if user.is_authenticated %}
 
             <a href="{% url 'learning:task_list' %}">
-                Задания
+                Миссии
             </a>
 
             <a href="{% url 'learning:schema' %}">
@@ -84,7 +87,7 @@
 </header>
 
 
-<main class="main-container">
+<main class="main-container" id="main-content">
 
     {% if messages %}
 

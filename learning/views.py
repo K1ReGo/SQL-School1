@@ -7,6 +7,7 @@ from django.shortcuts import render, get_object_or_404, redirect
 
 from .models import Task, Submission, TaskAttempt, HintPurchase
 from .services import check_submission, execute_readonly_query, SQLExecutionError
+from .campaign import campaign_progress
 
 HINT_COST = 5
 
@@ -27,6 +28,7 @@ def task_list(request):
     )
     total_tasks = Task.objects.count()
     solved_count = len(solved_ids)
+    next_task = Task.objects.exclude(pk__in=solved_ids).first()
 
     return render(request, "learning/task_list.html", {
         "tasks": tasks,
@@ -35,6 +37,8 @@ def task_list(request):
         "total_tasks": total_tasks,
         "search": search,
         "selected_difficulty": difficulty,
+        "campaign": campaign_progress(solved_count, total_tasks),
+        "next_task": next_task,
     })
 
 
@@ -227,3 +231,7 @@ def buy_hint(request, pk):
 
 def schema_view(request):
     return render(request, "learning/schema.html")
+
+
+def about_data(request):
+    return render(request, "learning/about_data.html")

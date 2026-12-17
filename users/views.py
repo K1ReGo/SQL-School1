@@ -10,6 +10,7 @@ from django.views.decorators.csrf import ensure_csrf_cookie
 from .forms import LoginForm, RegistrationForm, ProfileForm
 from .models import User
 from learning.models import Task, TaskAttempt, Submission
+from learning.campaign import campaign_progress
 
 
 @ensure_csrf_cookie
@@ -92,6 +93,7 @@ def profile(request):
             "total_tasks": total_tasks,
             "submissions_count": submissions_count,
             "progress_percent": progress_percent,
+            "campaign": campaign_progress(solved_count, total_tasks),
         },
     )
 
